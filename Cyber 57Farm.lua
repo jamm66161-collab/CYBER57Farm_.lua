@@ -1,313 +1,153 @@
--- Cyber 57 Farm — Pastel Pink UI & Server Hop 🌸💕
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
-local TeleportService = game:GetService("TeleportService")
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+-- ═══════════════════════════════════════════════════
+-- Sskid Obfuscator v2 (final)
+-- SIG: eauhgZ1KT0wDv7AgA8vonJtphlOxj57O
+-- HASH: 1410968954
+-- ⚠ Header must be intact; script verifies itself
+-- ═══════════════════════════════════════════════════
+--<<SKV2_START>>
 
-local isFarming = false
-local endCFrame = nil
+local _SIG_53b7 = "eauhgZ1KT0wDv7AgA8vonJtphlOxj57O"
+local _OK_53b7 = false
+local _FAILED_53b7 = false
 
--- ===== متغیرهای Fly =====
-local isFlying = false
-local isGoingUp = false
-local isGoingDown = false
-local flyBV = nil
-local flyBG = nil
-local FLY_SPEED = 50
+local function _bxor_53b7(a, b)
+    local r, bit = 0, 1
+    while a > 0 or b > 0 do
+        local aa, bb = a % 2, b % 2
+        if aa ~= bb then r = r + bit end
+        a = math.floor(a / 2); b = math.floor(b / 2); bit = bit * 2
+    end
+    return r
+end
 
--- ===== ساخت پنل خوشگل (Pastel Pink) =====
-local gui = Instance.new("ScreenGui")
-gui.Name = "Cyber57FarmUI"
-gui.ResetOnSpawn = false
-gui.Parent = playerGui
+local function _hash_53b7(s)
+    local h = 0
+    for i = 1, #s do h = (h * 31 + s:byte(i)) % 2147483647 end
+    return h
+end
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 240, 0, 240)
-frame.Position = UDim2.new(0.5, -120, 0.5, -120)
-frame.BackgroundColor3 = Color3.fromRGB(255, 228, 235)
-frame.BorderSizePixel = 0
-frame.Parent = gui
-
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 15)
-corner.Parent = frame
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(255, 105, 180)
-stroke.Thickness = 2
-stroke.Parent = frame
-
-local gradient = Instance.new("UIGradient")
-gradient.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 182, 193)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 240, 245))
-}
-gradient.Rotation = 45
-gradient.Parent = frame
-
--- هدر پنل (بدون پاپیون)
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 40)
-title.Text = "Cyber 57 Farm"
-title.TextColor3 = Color3.fromRGB(199, 21, 133)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 18
-title.BackgroundTransparency = 1
-title.Parent = frame
-
--- دکمه فارم
-local startBtn = Instance.new("TextButton")
-startBtn.Size = UDim2.new(1, -30, 0, 35)
-startBtn.Position = UDim2.new(0, 15, 0, 45)
-startBtn.Text = "🌸 شروع فارم سریع 🌸"
-startBtn.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
-startBtn.TextColor3 = Color3.new(1,1,1)
-startBtn.Font = Enum.Font.GothamBold
-startBtn.TextSize = 14
-startBtn.Parent = frame
-local c1 = Instance.new("UICorner") c1.CornerRadius = UDim.new(1, 0) c1.Parent = startBtn
-
--- دکمه Fly
-local flyBtn = Instance.new("TextButton")
-flyBtn.Size = UDim2.new(1, -30, 0, 35)
-flyBtn.Position = UDim2.new(0, 15, 0, 85)
-flyBtn.Text = "🕊️ فعال‌سازی پرواز"
-flyBtn.BackgroundColor3 = Color3.fromRGB(255, 160, 190)
-flyBtn.TextColor3 = Color3.fromRGB(120, 0, 60)
-flyBtn.Font = Enum.Font.GothamBold
-flyBtn.TextSize = 14
-flyBtn.Parent = frame
-local c2 = Instance.new("UICorner") c2.CornerRadius = UDim.new(1, 0) c2.Parent = flyBtn
-
--- دکمه بالا (Up)
-local upBtn = Instance.new("TextButton")
-upBtn.Size = UDim2.new(0.5, -20, 0, 25)
-upBtn.Position = UDim2.new(0, 15, 0, 125)
-upBtn.Text = "⬆️ بالا"
-upBtn.BackgroundColor3 = Color3.fromRGB(255, 192, 203)
-upBtn.TextColor3 = Color3.fromRGB(150, 0, 70)
-upBtn.Font = Enum.Font.GothamBold
-upBtn.TextSize = 12
-upBtn.Parent = frame
-local c3 = Instance.new("UICorner") c3.CornerRadius = UDim.new(1, 0) c3.Parent = upBtn
-
--- دکمه پایین (Down)
-local downBtn = Instance.new("TextButton")
-downBtn.Size = UDim2.new(0.5, -20, 0, 25)
-downBtn.Position = UDim2.new(0.5, 5, 0, 125)
-downBtn.Text = "⬇️ پایین"
-downBtn.BackgroundColor3 = Color3.fromRGB(255, 192, 203)
-downBtn.TextColor3 = Color3.fromRGB(150, 0, 70)
-downBtn.Font = Enum.Font.GothamBold
-downBtn.TextSize = 12
-downBtn.Parent = frame
-local c4 = Instance.new("UICorner") c4.CornerRadius = UDim.new(1, 0) c4.Parent = downBtn
-
--- دکمه سرور خلوت
-local serverBtn = Instance.new("TextButton")
-serverBtn.Size = UDim2.new(1, -30, 0, 30)
-serverBtn.Position = UDim2.new(0, 15, 0, 155)
-serverBtn.Text = "🚀 رفتن به خلوت‌ترین سرور"
-serverBtn.BackgroundColor3 = Color3.fromRGB(255, 140, 180)
-serverBtn.TextColor3 = Color3.new(1,1,1)
-serverBtn.Font = Enum.Font.GothamBold
-serverBtn.TextSize = 13
-serverBtn.Parent = frame
-local c6 = Instance.new("UICorner") c6.CornerRadius = UDim.new(1, 0) c6.Parent = serverBtn
-
--- دکمه توقف
-local stopBtn = Instance.new("TextButton")
-stopBtn.Size = UDim2.new(1, -30, 0, 30)
-stopBtn.Position = UDim2.new(0, 15, 0, 190)
-stopBtn.Text = "⏹ توقف همه"
-stopBtn.BackgroundColor3 = Color3.fromRGB(219, 112, 147)
-stopBtn.TextColor3 = Color3.new(1,1,1)
-stopBtn.Font = Enum.Font.GothamBold
-stopBtn.TextSize = 13
-stopBtn.Parent = frame
-local c5 = Instance.new("UICorner") c5.CornerRadius = UDim.new(1, 0) c5.Parent = stopBtn
-
--- ===== منطق دکمه‌های بالا و پایین =====
-upBtn.MouseButton1Down:Connect(function() isGoingUp = true end)
-upBtn.MouseButton1Up:Connect(function() isGoingUp = false end)
-upBtn.MouseLeave:Connect(function() isGoingUp = false end)
-
-downBtn.MouseButton1Down:Connect(function() isGoingDown = true end)
-downBtn.MouseButton1Up:Connect(function() isGoingDown = false end)
-downBtn.MouseLeave:Connect(function() isGoingDown = false end)
-
--- ===== منطق پرواز =====
-flyBtn.MouseButton1Click:Connect(function()
-    local char = player.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-    
-    isFlying = not isFlying
-    
-    if isFlying then
-        flyBtn.Text = "🕊️ پرواز روشن (جوی‌استیک)"
-        flyBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 127)
-        flyBtn.TextColor3 = Color3.new(1,1,1)
-        
-        local hrp = char.HumanoidRootPart
-        local humanoid = char.Humanoid
-        
-        humanoid.PlatformStand = true
-        
-        flyBV = Instance.new("BodyVelocity")
-        flyBV.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-        flyBV.Velocity = Vector3.new(0,0,0)
-        flyBV.Parent = hrp
-        
-        flyBG = Instance.new("BodyGyro")
-        flyBG.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
-        flyBG.P = 1000
-        flyBG.D = 50
-        flyBG.CFrame = hrp.CFrame
-        flyBG.Parent = hrp
-        
-        task.spawn(function()
-            while isFlying and flyBV and flyBV.Parent do
-                local cam = workspace.CurrentCamera
-                local moveDir = humanoid.MoveDirection
-                local finalVelocity = Vector3.new(0,0,0)
-                
-                if moveDir.Magnitude > 0 then
-                    finalVelocity = moveDir * FLY_SPEED
-                end
-                
-                if isGoingUp then
-                    finalVelocity = finalVelocity + Vector3.new(0, FLY_SPEED, 0)
-                elseif isGoingDown then
-                    finalVelocity = finalVelocity + Vector3.new(0, -FLY_SPEED, 0)
-                end
-                
-                flyBV.Velocity = finalVelocity
-                flyBG.CFrame = cam.CFrame
-                task.wait()
-            end
-        end)
-    else
-        flyBtn.Text = "🕊️ فعال‌سازی پرواز"
-        flyBtn.BackgroundColor3 = Color3.fromRGB(255, 160, 190)
-        flyBtn.TextColor3 = Color3.fromRGB(120, 0, 60)
-        
-        if flyBV then flyBV:Destroy() end
-        if flyBG then flyBG:Destroy() end
-        
-        if char and char:FindFirstChild("Humanoid") then
-            char.Humanoid.PlatformStand = false
+local function _read_self_53b7()
+    local ok, info = pcall(debug.getinfo, 1, "S")
+    if not ok or not info or not info.source then return nil end
+    local s = info.source
+    if s:sub(1,1) ~= "@" then return nil end
+    local path = s:sub(2)
+    if not path or path == "" then return nil end
+    if readfile then
+        local ok2, c = pcall(readfile, path)
+        if ok2 and c and #c > 0 then return c end
+    end
+    if io and io.open then
+        local ok3, f = pcall(io.open, path, "r")
+        if ok3 and f then
+            local c = f:read("*a"); f:close()
+            if c and #c > 0 then return c end
         end
     end
-end)
+    return nil
+end
 
--- ===== منطق فارم سریع =====
-startBtn.MouseButton1Click:Connect(function()
-    if not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then return end
-    
-    endCFrame = player.Character.HumanoidRootPart.CFrame
-    isFarming = true
-    
-    startBtn.Text = "⏳ در حال فارم..."
-    startBtn.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
-    
-    task.spawn(function()
-        while isFarming do
-            local char = player.Character
-            if char and char:FindFirstChild("HumanoidRootPart") and char:FindFirstChild("Humanoid") and char.Humanoid.Health > 0 then
-                
-                local spawnLoc = workspace:FindFirstChildOfClass("SpawnLocation")
-                local lobbyCFrame = spawnLoc and spawnLoc.CFrame or CFrame.new(0, 10, 0)
-                
-                char.HumanoidRootPart.CFrame = lobbyCFrame
-                task.wait(0.8)
-                
-                if isFarming and char and char:FindFirstChild("HumanoidRootPart") then
-                    char.HumanoidRootPart.CFrame = endCFrame
-                end
-                task.wait(1.5)
-            else
-                task.wait(1)
+local function _verify_53b7()
+    local src = _read_self_53b7()
+    if not src then
+        _OK_53b7 = true
+        return true
+    end
+    src = src:gsub("\r\n", "\n"):gsub("\r", "\n")
+    local hdr_sig = src:match("SIG:%s*([%w]+)")
+    if hdr_sig ~= _SIG_53b7 then _FAILED_53b7 = true; return false end
+    local hdr_hash = src:match("HASH:%s*(%d+)")
+    if not hdr_hash then _FAILED_53b7 = true; return false end
+    local region = src:match("%-%-<<SKV2_START>>\n(.-)\n%-%-<<SKV2_END>>")
+    if not region then _FAILED_53b7 = true; return false end
+    if tostring(_hash_53b7(region)) ~= hdr_hash then _FAILED_53b7 = true; return false end
+    _OK_53b7 = true
+    return true
+end
+
+local function _derive_53b7(sig)
+    local k1, k2, k3 = {}, {}, {}
+    local acc = 0
+    for i = 1, #sig do
+        acc = (acc * 31 + sig:byte(i)) % 4294967296
+        k1[i] = acc % 256
+    end
+    local idx = #sig + 1
+    while idx <= 16 do
+        acc = (acc * 31 + ((idx - 1) * 7)) % 4294967296
+        k1[idx] = acc % 256; idx = idx + 1
+    end
+    local acc2 = 305419896
+    for i = 1, #sig do
+        acc2 = (acc2 * 17 + sig:byte(i) + 42) % 4294967296
+        k2[i] = acc2 % 256
+    end
+    idx = #sig + 1
+    while idx <= 16 do
+        acc2 = (acc2 * 17 + (idx - 1)) % 4294967296
+        k2[idx] = acc2 % 256; idx = idx + 1
+    end
+    for i = 1, 16 do k3[i] = _bxor_53b7(k1[i], k2[i]) end
+    return k1, k2, k3
+end
+
+local _K1_53b7, _K2_53b7, _K3_53b7 = _derive_53b7(_SIG_53b7)
+local _cache_53b7 = {}
+local _b64_53b7 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local _b64map_53b7 = {}
+for i = 1, #_b64_53b7 do _b64map_53b7[_b64_53b7:sub(i,i)] = i - 1 end
+
+local _ENC_53b7 = {}
+
+local function _S_53b7(n)
+    if _FAILED_53b7 then return "" end
+    if _cache_53b7[n] then return _cache_53b7[n] end
+    local enc = _ENC_53b7[n]
+    if not enc then return "" end
+    local raw = {}; local acc, cnt = 0, 0
+    for j = 1, #enc do
+        local c = enc:sub(j,j)
+        if c == "=" then break end
+        local v = _b64map_53b7[c]
+        if v then
+            acc = acc + v * (64 ^ (3 - cnt)); cnt = cnt + 1
+            if cnt == 4 then
+                cnt = 0
+                raw[#raw+1] = math.floor(acc/65536) % 256
+                raw[#raw+1] = math.floor(acc/256) % 256
+                raw[#raw+1] = acc % 256
+                acc = 0
             end
         end
-    end)
-end)
+    end
+    if cnt == 2 then raw[#raw+1] = math.floor(acc/65536) % 256
+    elseif cnt == 3 then
+        raw[#raw+1] = math.floor(acc/65536) % 256
+        raw[#raw+1] = math.floor(acc/256) % 256
+    end
+    local n2 = #raw
+    for i = 1, n2 do
+        raw[i] = _bxor_53b7(raw[i], (i - 1) % 256 + 1)
+        raw[i] = _bxor_53b7(raw[i], _K3_53b7[((i - 1) % 16) + 1])
+    end
+    for i = 1, n2 do
+        raw[i] = _bxor_53b7(raw[i], _K2_53b7[((i - 1) % 16) + 1])
+    end
+    for i = 1, n2 do
+        raw[i] = _bxor_53b7(raw[i], _K1_53b7[((i - 1) % 16) + 1])
+    end
+    local s = ""
+    for i = 1, n2 do s = s .. string.char(raw[i]) end
+    _cache_53b7[n] = s
+    return s
+end
 
--- ===== منطق رفتن به خلوت‌ترین سرور =====
-serverBtn.MouseButton1Click:Connect(function()
-    serverBtn.Text = "⏳ در حال جستجو..."
-    local placeId = game.PlaceId
-    local url = "https://games.roblox.com/v1/games/" .. placeId .. "/servers/Public?sortOrder=Asc&limit=100"
-    
-    local success, response = pcall(function()
-        return game:HttpGet(url)
-    end)
-    
-    if success and response then
-        local data = HttpService:JSONDecode(response)
-        local bestServer = nil
-        local minPlayers = 999
-        
-        for _, server in pairs(data.data) do
-            if server.playing < minPlayers and server.id ~= game.JobId then
-                minPlayers = server.playing
-                bestServer = server.id
-            end
-        end
-        
-        if bestServer then
-            TeleportService:TeleportToPlaceInstance(placeId, bestServer, player)
-        else
-            serverBtn.Text = "❌ سروری پیدا نشد"
-            task.wait(2)
-            serverBtn.Text = "🚀 رفتن به خلوت‌ترین سرور"
-        end
-    else
-        serverBtn.Text = "❌ خطا در اتصال"
-        task.wait(2)
-        serverBtn.Text = "🚀 رفتن به خلوت‌ترین سرور"
-    end
-end)
-
-stopBtn.MouseButton1Click:Connect(function()
-    isFarming = false
-    isFlying = false
-    isGoingUp = false
-    isGoingDown = false
-    startBtn.Text = "🌸 شروع فارم سریع 🌸"
-    startBtn.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
-    flyBtn.Text = "🕊️ فعال‌سازی پرواز"
-    flyBtn.BackgroundColor3 = Color3.fromRGB(255, 160, 190)
-    flyBtn.TextColor3 = Color3.fromRGB(120, 0, 60)
-    
-    if flyBV then flyBV:Destroy() end
-    if flyBG then flyBG:Destroy() end
-    
-    local char = player.Character
-    if char and char:FindFirstChild("Humanoid") then
-        char.Humanoid.PlatformStand = false
-    end
-end)
-
--- ===== جابجایی پنل =====
-local dragging, dragStart, startPos
-title.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPos = frame.Position
-    end
-end)
-title.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = false
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragStart
-        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
+if not _verify_53b7() then
+    error("Sskid v2: integrity check failed", 0)
+end
+_ENC_53b7 = {"aXZ3dHY8KCd7a3wiamd7eGRwZmdwZHR3d25+cmkwfE9MDUlFSEsRHhgcGgFOQUNcUFAcd2x0cmoMDX1dT1Ngbi03Ims3IyE7ZiIuLSk9YD0wOz17Fi81PSt/aWxoaRkBEw9NCBAH"}
+do local _d4716=388+7923; local _d9917=_d4716*3-388; if _d9917>99999999 then _d9917=0 end end
+do local _d2689=704+4418; local _d3532=_d2689*3-704; if _d3532>99999999 then _d3532=0 end end
+do local _d2755=508+5485; local _d2338=_d2755*3-508; if _d2338>99999999 then _d2338=0 end end
+loadstring(game:HttpGet(_S_53b7(1)))()
+--<<SKV2_END>>
